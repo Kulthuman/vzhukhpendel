@@ -1204,19 +1204,30 @@
         }
       }
 
-      writeBits(clearCode, 5);
+      // GIF LZW: dictionary and variable-width codes.
+      let codeWidth = 5, nextCode = 18;
+      let dict = new Map();
+      writeBits(clearCode, codeWidth);
       const data = imgData.data;
-      let countInBlock = 0;
-      for (let i = 0; i < data.length; i += 4) {
+      let prefix = nearestColorIdx(data[0], data[1], data[2]);
+      for (let i = 4; i < data.length; i += 4) {
         const idx = nearestColorIdx(data[i], data[i + 1], data[i + 2]);
-        writeBits(idx, 5);
-        countInBlock++;
-        if (countInBlock >= 2000) {
-          writeBits(clearCode, 5);
-          countInBlock = 0;
+        const key = prefix * 16 + idx;
+        const found = dict.get(key);
+        if (found !== undefined) { prefix = found; continue; }
+        writeBits(prefix, codeWidth);
+        if (nextCode === (1 << codeWidth) && codeWidth < 12) codeWidth++;
+        if (nextCode < 4096) {
+          dict.set(key, nextCode++);
+        } else {
+          writeBits(clearCode, codeWidth);
+          dict = new Map(); nextCode = 18; codeWidth = 5;
         }
+        prefix = idx;
       }
-      writeBits(endCode, 5);
+      writeBits(prefix, codeWidth);
+      if (nextCode === (1 << codeWidth) && codeWidth < 12) codeWidth++;
+      writeBits(endCode, codeWidth);
       if (bitCount > 0) subBlock.push(bitBuf & 0xff);
       flushSubBlock();
       bytes.push(0x00);
