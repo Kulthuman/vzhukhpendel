@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Вжухпендель v2.0 — Магический кибер-сапог + GIF</title>
+<title>Вжухпендель v3.0 — Магический кибер-сапог + GIF</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
@@ -475,9 +475,9 @@
 
 <div class="container" id="appContainer">
   <header>
-    <div class="badge">✨ Спецзаказ из сна руководителя • GIF Edition</div>
-    <h1>Вжухпендель v2.0</h1>
-    <p class="subtitle">Магический кибер-сапог с анимацией, звуком и генерацией GIF</p>
+    <div class="badge">✨ Спецзаказ из сна руководителя • Video Edition</div>
+    <h1>Вжухпендель v3.0</h1>
+    <p class="subtitle">Магический кибер-сапог с анимацией, GIF и видео MP4</p>
   </header>
 
   <div class="stage" id="stage">
@@ -531,8 +531,8 @@
     <!-- Цель -->
     <div class="target-wrapper" id="target">
       <div class="task-box">
-        <div class="task-tag" id="taskTag">TASK-404 • БЭКЛОГ</div>
-        <div class="task-title" id="taskDisplay">Срочный отчёт «ещё вчера»</div>
+        <div class="task-tag" id="taskTag">К ПРИМЕНЕНИЮ</div>
+        <div class="task-title" id="taskDisplay">Для ускорения выполнения задачи</div>
         <div class="task-recipient" id="recipientDisplay">Кому: Команде</div>
         <div class="task-status" id="taskStatus">⏳ Статус: Ждёт волшебства</div>
       </div>
@@ -546,20 +546,14 @@
     </div>
 
     <div class="field">
-      <label for="taskInput">Что за задача?</label>
-      <input type="text" id="taskInput" value="Срочный отчёт «ещё вчера»" maxlength="42">
+      <label for="taskInput">За что? / Для чего?</label>
+      <input type="text" id="taskInput" value="Для ускорения выполнения задачи" maxlength="100">
     </div>
 
     <div class="field full">
-      <label for="presetSelect">Быстрый выбор задачи:</label>
+      <label for="presetSelect">Быстрый выбор причины:</label>
       <select id="presetSelect">
-        <option value="Срочный отчёт «ещё вчера»">Срочный отчёт «ещё вчера»</option>
-        <option value="Правки от заказчика в пятницу в 18:55">Правки в пятницу в 18:55</option>
-        <option value="Согласование согласования">Согласование согласования</option>
-        <option value="Релиз в прод без тестов">Релиз в прод без тестов</option>
-        <option value="Квартальный KPI на +300%">Квартальный KPI на +300%</option>
-        <option value="Вечный созвон без повестки">Вечный созвон без повестки</option>
-      </select>
+<option>Для ускорения выполнения задачи</option><option>За невыполнение задачи</option><option>За нарушение сроков</option><option>Для ускорения согласования</option><option>За выполнение задачи — для новых свершений</option></select>
     </div>
 
     <div class="field full">
@@ -578,6 +572,7 @@
         <span>🎞️</span> СДЕЛАТЬ GIF
       </button>
     </div>
+    <div class="field full"><label><span>Звук в видео</span><input type="checkbox" id="videoSound" checked></label><button class="gif-btn" id="videoBtn" type="button">🎬 Создать MP4</button></div>
     <div class="field full status-line" id="statusLine"></div>
   </div>
 
@@ -594,6 +589,7 @@
       <button id="shareGifBtn" class="action-btn share-btn" type="button">📤 Поделиться GIF</button>
     </div>
   </div>
+  <div class="gif-box" id="videoBox"><span class="gif-title">Готовое видео MP4</span><video id="videoResult" class="gif-preview" controls playsinline></video><div class="gif-actions"><a id="downloadVideo" class="action-btn download-btn" download="vzhukhpendel.mp4">Скачать MP4</a><button id="shareVideo" class="action-btn share-btn">Поделиться MP4</button></div></div>
 </div>
 
 <script>
@@ -634,7 +630,7 @@
     2: { name: '200% (Уверенный спринт-пинок)', short: '200% СПРИНТ', speed: 'Сделано до конца дня' },
     3: { name: '300% (Космический пендель)', short: '300% КОСМОС', speed: 'Готово ещё позавчера' },
     4: { name: '500% (Гиперпространственный ВЖУХ)', short: '500% ГИПЕР-ВЖУХ', speed: 'Задача сама себя закрыла' },
-    5: { name: '9000% (Сон руководителя наяву)', short: '9000% СОН ШЕФА', speed: 'Время свернулось в KPI' }
+    5: { name: '9000% (Сон руководителя наяву)', short: '9000% СОН ШЕФА', speed: 'Магическое ускорение' }
   };
 
   taskInput.addEventListener('input', () => {
@@ -656,11 +652,11 @@
   });
 
   // Web Audio синтезатор звука
-  function playVzhukhSound(power) {
+  function playVzhukhSound(power, externalCtx, destination, offset = 0) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
-      const now = ctx.currentTime;
+      const ctx = externalCtx || new AudioCtx();
+      const now = ctx.currentTime + offset;
 
       const chargeOsc = ctx.createOscillator();
       const chargeGain = ctx.createGain();
@@ -670,7 +666,7 @@
       chargeGain.gain.setValueAtTime(0.08, now);
       chargeGain.gain.exponentialRampToValueAtTime(0.01, now + 0.58);
       chargeOsc.connect(chargeGain);
-      chargeGain.connect(ctx.destination);
+      chargeGain.connect(destination || ctx.destination);
       chargeOsc.start(now);
       chargeOsc.stop(now + 0.58);
 
@@ -682,7 +678,7 @@
       kickGain.gain.setValueAtTime(0.45, now + 0.6);
       kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
       kickOsc.connect(kickGain);
-      kickGain.connect(ctx.destination);
+      kickGain.connect(destination || ctx.destination);
       kickOsc.start(now + 0.6);
       kickOsc.stop(now + 0.98);
 
@@ -705,7 +701,7 @@
       noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 1.45);
       whiteNoise.connect(filter);
       filter.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
+      noiseGain.connect(destination || ctx.destination);
       whiteNoise.start(now + 0.6);
 
       const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
@@ -717,10 +713,11 @@
         g.gain.setValueAtTime(0.12, now + 0.75 + idx * 0.07);
         g.gain.exponentialRampToValueAtTime(0.001, now + 1.2 + idx * 0.07);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(destination || ctx.destination);
         osc.start(now + 0.75 + idx * 0.07);
         osc.stop(now + 1.25 + idx * 0.07);
       });
+      if (!externalCtx) setTimeout(() => ctx.close(), 2000);
     } catch (e) {}
   }
 
@@ -830,8 +827,8 @@
       banner.classList.remove('show');
 
       const nextNum = Math.floor(100 + Math.random() * 899);
-      taskTag.textContent = `TASK-${nextNum} • УСКОРЕНО`;
-      taskStatus.textContent = '✅ Предыдущая улетела в продакшн!';
+      taskTag.textContent = 'ВЖУХ ПРИМЕНЁН';
+      taskStatus.textContent = '✅ Вжухпендель применён!';
       taskStatus.style.color = '#2ed573';
 
       isAnimating = false;
@@ -998,7 +995,10 @@
 
     gctx.fillStyle = '#00d2d3';
     gctx.font = 'bold 14px Montserrat, sans-serif';
-    gctx.fillText('Кому: ' + (who || 'Команде'), 20, 54);
+    gctx.fillText('Кому: ' + (who || 'Команде'), 20, 54, w-40);
+    gctx.fillStyle = '#ffffff';
+    gctx.font = 'bold 12px sans-serif';
+    gctx.fillText('За что / для чего: ' + task, 20, 73, w-40);
 
     // Траектория сапога
     let bootX = 105;
@@ -1056,7 +1056,7 @@
     gctx.fillStyle = '#00d2d3';
     gctx.font = 'bold 10px monospace';
     gctx.textAlign = 'center';
-    gctx.fillText('ЗАДАЧА К УСКОРЕНИЮ', 0, -24);
+    gctx.fillText('ЗА ЧТО / ДЛЯ ЧЕГО', 0, -24);
 
     // Перенос текста задачи на 2 строки
     gctx.fillStyle = '#ffffff';
@@ -1073,7 +1073,7 @@
 
     gctx.fillStyle = '#ff6b81';
     gctx.font = 'bold 10px Montserrat, sans-serif';
-    gctx.fillText(t >= 0.52 ? '🚀 УЛЕТЕЛА В ПРОД!' : '⏳ ЖДЁТ ПЕНДЕЛЯ', 0, 34);
+    gctx.fillText(t >= 0.52 ? 'УСКОРЕНИЕ ПРИДАНО' : '⏳ ЖДЁТ ПЕНДЕЛЯ', 0, 34);
     gctx.restore();
     gctx.textAlign = 'start';
 
@@ -1106,7 +1106,7 @@
     // Нижняя строка статуса
     gctx.fillStyle = '#2ed573';
     gctx.font = 'bold 12px Montserrat, sans-serif';
-    gctx.fillText('Вердикт: ' + powerObj.speed, 20, h - 18);
+    gctx.fillText('Принять вжухпендель!', 20, h - 18);
   }
 
   // Кодировщик GIF89a с LZW-сбросами
@@ -1204,30 +1204,19 @@
         }
       }
 
-      // GIF LZW: dictionary and variable-width codes.
-      let codeWidth = 5, nextCode = 18;
-      let dict = new Map();
-      writeBits(clearCode, codeWidth);
+      writeBits(clearCode, 5);
       const data = imgData.data;
-      let prefix = nearestColorIdx(data[0], data[1], data[2]);
-      for (let i = 4; i < data.length; i += 4) {
+      let countInBlock = 0;
+      for (let i = 0; i < data.length; i += 4) {
         const idx = nearestColorIdx(data[i], data[i + 1], data[i + 2]);
-        const key = prefix * 16 + idx;
-        const found = dict.get(key);
-        if (found !== undefined) { prefix = found; continue; }
-        writeBits(prefix, codeWidth);
-        if (nextCode === (1 << codeWidth) && codeWidth < 12) codeWidth++;
-        if (nextCode < 4096) {
-          dict.set(key, nextCode++);
-        } else {
-          writeBits(clearCode, codeWidth);
-          dict = new Map(); nextCode = 18; codeWidth = 5;
+        writeBits(idx, 5);
+        countInBlock++;
+        if (countInBlock >= 14) {
+          writeBits(clearCode, 5);
+          countInBlock = 0;
         }
-        prefix = idx;
       }
-      writeBits(prefix, codeWidth);
-      if (nextCode === (1 << codeWidth) && codeWidth < 12) codeWidth++;
-      writeBits(endCode, codeWidth);
+      writeBits(endCode, 5);
       if (bitCount > 0) subBlock.push(bitBuf & 0xff);
       flushSubBlock();
       bytes.push(0x00);
@@ -1256,6 +1245,7 @@
       }
 
       lastGifBlob = encodeGIF(frames, gifCanvas.width, gifCanvas.height, 6);
+      if (gifResult.src.startsWith("blob:")) URL.revokeObjectURL(gifResult.src);
       const gifUrl = URL.createObjectURL(lastGifBlob);
       gifResult.src = gifUrl;
       downloadGifLink.href = gifUrl;
@@ -1294,6 +1284,81 @@
       tg.showAlert('GIF сохранён! Теперь прикрепите его из галереи или загрузок в нужный чат Telegram.');
     }
   });
+
+const videoBtn = document.getElementById('videoBtn');
+const videoResult = document.getElementById('videoResult');
+const downloadVideo = document.getElementById('downloadVideo');
+let videoBlob = null, videoUrl = null;
+videoBtn.addEventListener('click', async () => {
+  if (isAnimating || gifBtn.disabled) return;
+  let stream, audio, recorder;
+  videoBtn.disabled = gifBtn.disabled = launchBtn.disabled = true;
+  try {
+    const c = document.createElement('canvas'); c.width=720; c.height=406;
+    const g=c.getContext('2d');
+    const who=recipientInput.value.trim() || 'Команде', task=taskInput.value.trim() || 'Для ускорения выполнения задачи';
+    const power=Number(powerRange.value), obj=powerLevels[power];
+    const sound=document.getElementById('videoSound').checked;
+    if (!window.MediaRecorder || !c.captureStream) throw Error('Этот браузер не поддерживает запись видео. Попробуйте Safari или Chrome.');
+    const types=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4'];
+    const mime=types.find(x=>MediaRecorder.isTypeSupported(x));
+    if (!mime) throw Error('MP4 не поддерживается в этом браузере. Откройте приложение в Safari или другом браузере с поддержкой MP4.');
+    function paint(t) { g.save(); g.scale(720/540,406/304); drawGifFrame(g,540,304,t,who,task,obj); g.restore(); }
+    paint(0);
+    stream=c.captureStream(30);
+    if(sound) {
+      const AC=window.AudioContext || window.webkitAudioContext;
+      audio=new AC(); await audio.resume();
+      const dest=audio.createMediaStreamDestination();
+      dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+      // keep destination alive for recording
+      stream.audioDestination=dest;
+    }
+    recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1800000});
+    const chunks=[];
+    const done=new Promise((resolve,reject)=>{
+      recorder.ondataavailable=e=>{if(e.data.size) chunks.push(e.data)};
+      recorder.onstop=()=>resolve(new Blob(chunks,{type:'video/mp4'}));
+      recorder.onerror=e=>reject(e.error || Error('Ошибка записи'));
+    });
+    recorder.start();
+    if(sound) playVzhukhSound(power,audio,stream.audioDestination,0.55);
+    const start=performance.now();
+    statusLine.textContent='Записываю видео…';
+    await new Promise(resolve=>{
+      function frame(now){
+        const elapsed=(now-start)/1000;
+        paint(Math.max(0,Math.min(1,(elapsed-0.65)/1.0)));
+        if(elapsed<3.5) requestAnimationFrame(frame); else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+    if(recorder.state!=='inactive') recorder.stop();
+    const result=await done;
+    const head=new Uint8Array(await result.slice(0,12).arrayBuffer());
+    if(result.size<100 || String.fromCharCode(...head.slice(4,8))!=='ftyp') throw Error('Не удалось получить корректный MP4.');
+    if(videoUrl) URL.revokeObjectURL(videoUrl);
+    videoBlob=result; videoUrl=URL.createObjectURL(result);
+    videoResult.src=downloadVideo.href=videoUrl;
+    document.getElementById('videoBox').classList.add('visible');
+    statusLine.textContent='MP4 готов. Скачайте или поделитесь видео.';
+  } catch(e) {statusLine.textContent=e.message || 'Ошибка создания MP4';}
+  finally {
+    if(recorder && recorder.state!=='inactive') recorder.stop();
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    if(audio) audio.close();
+    videoBtn.disabled=gifBtn.disabled=launchBtn.disabled=false;
+  }
+});
+document.getElementById('shareVideo').addEventListener('click',async()=>{
+  if(!videoBlob)return;
+  const file=new File([videoBlob],'vzhukhpendel.mp4',{type:'video/mp4'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return;}catch(e){if(e.name==='AbortError')return;}
+  }
+  downloadVideo.click();
+});
+
 </script>
 </body>
 </html>
