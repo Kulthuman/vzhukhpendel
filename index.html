@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Вжухпендель v2.0 — Магический кибер-сапог + GIF</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0b0e17;
+    --card: #131929;
+    --border: #252f4a;
+    --accent: #ff4757;
+    --accent-glow: rgba(255, 71, 87, 0.5);
+    --gold: #ffd32a;
+    --cyan: #00d2d3;
+    --purple: #a55eea;
+    --text: #f1f2f6;
+    --muted: #8395a7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: radial-gradient(circle at top, #182038 0%, var(--bg) 70%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 36px;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 780px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  header {
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(255, 211, 42, 0.15);
+    color: var(--gold);
+    border: 1px solid rgba(255, 211, 42, 0.4);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 900;
+    background: linear-gradient(90deg, #fff, var(--gold), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .stage {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+  }
+
+  .boot-wrapper {
+    position: relative;
+    z-index: 5;
+    width: 165px;
+    height: 165px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: 30% 20%;
+    transition: transform 0.1s ease;
+  }
+
+  .boot-wrapper.charging {
+    animation: windUp 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+  }
+
+  .boot-wrapper.kicking {
+    animation: kickForward 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  @keyframes windUp {
+    0% { transform: rotate(0deg) scale(1); }
+    40% { transform: rotate(-35deg) translateX(-18px) scale(1.05); }
+    70% { transform: rotate(-48deg) translateX(-26px) scale(1.1); }
+    85% { transform: rotate(-44deg) translateX(-24px) scale(1.1); }
+    100% { transform: rotate(-50deg) translateX(-30px) scale(1.12); }
+  }
+
+  @keyframes kickForward {
+    0% { transform: rotate(-50deg) translateX(-30px) scale(1.12); }
+    50% { transform: rotate(35deg) translateX(58px) scale(1.2); }
+    100% { transform: rotate(0deg) translateX(0) scale(1); }
+  }
+
+  .target-wrapper {
+    position: relative;
+    z-index: 4;
+    width: 225px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+
+  .task-box {
+    background: linear-gradient(135deg, #2f3542, #1e272e);
+    border: 2px solid #57606f;
+    border-radius: 14px;
+    padding: 16px 18px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+
+  .task-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    background: rgba(0, 210, 211, 0.12);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+
+  .task-title {
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.3;
+    color: #fff;
+    word-break: break-word;
+  }
+
+  .task-recipient {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .task-status {
+    margin-top: 6px;
+    font-size: 11px;
+    color: #ff6b81;
+    font-weight: 600;
+  }
+
+  .target-wrapper.launched {
+    animation: flyAway 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes flyAway {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    15% { transform: translate(28px, -20px) rotate(18deg) scale(1.15); }
+    100% { transform: translate(650px, -320px) rotate(720deg) scale(0.15); opacity: 0; }
+  }
+
+  .vzhukh-banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0) rotate(-12deg);
+    font-size: clamp(42px, 8vw, 72px);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 
+      0 0 20px var(--accent),
+      4px 4px 0px #ff4757,
+      -2px -2px 0px #00d2d3;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  .vzhukh-banner.show {
+    animation: popVzhukh 0.95s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  @keyframes popVzhukh {
+    0% { transform: translate(-50%, -50%) scale(0.2) rotate(-20deg); opacity: 0; }
+    25% { transform: translate(-50%, -50%) scale(1.15) rotate(-6deg); opacity: 1; }
+    75% { transform: translate(-50%, -50%) scale(1) rotate(-8deg); opacity: 1; }
+    100% { transform: translate(-50%, -65%) scale(1.3) rotate(-4deg); opacity: 0; }
+  }
+
+  .shake {
+    animation: screenShake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes screenShake {
+    10%, 90% { transform: translate3d(-3px, 2px, 0); }
+    20%, 80% { transform: translate3d(5px, -3px, 0); }
+    30%, 50%, 70% { transform: translate3d(-7px, 4px, 0); }
+    40%, 60% { transform: translate3d(7px, -2px, 0); }
+  }
+
+  canvas#fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .controls { grid-template-columns: 1fr; }
+    .stage { padding: 0 14px; height: 260px; }
+    .boot-wrapper { width: 125px; height: 125px; }
+    .target-wrapper { width: 175px; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  input[type="text"], select {
+    background: #0d121f;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--cyan);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #0d121f;
+    border-radius: 5px;
+    outline: none;
+    margin-top: 6px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  .btn-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 540px) {
+    .btn-row { grid-template-columns: 1fr; }
+  }
+
+  .launch-btn {
+    background: linear-gradient(135deg, #ff4757, #ff6b81);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px var(--accent-glow);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .gif-btn {
+    background: linear-gradient(135deg, #6c5ce7, #a55eea);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 18px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(165, 94, 234, 0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .launch-btn:hover, .gif-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .launch-btn:disabled, .gif-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .gif-box {
+    background: linear-gradient(145deg, #161d30, #101524);
+    border: 1px dashed var(--gold);
+    border-radius: 16px;
+    padding: 16px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .gif-box.visible {
+    display: flex;
+  }
+
+  .gif-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .gif-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .gif-preview {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  .gif-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .gif-actions { grid-template-columns: 1fr; }
+  }
+
+  .action-btn {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .download-btn {
+    background: #2ed573;
+    color: #0b0e17;
+  }
+
+  .share-btn {
+    background: rgba(0, 210, 211, 0.16);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 210, 211, 0.45);
+  }
+
+  .status-line {
+    font-size: 12px;
+    color: var(--cyan);
+    text-align: center;
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="appContainer">
+  <header>
+    <div class="badge">✨ Спецзаказ из сна руководителя • GIF Edition</div>
+    <h1>Вжухпендель v2.0</h1>
+    <p class="subtitle">Магический кибер-сапог с анимацией, звуком и генерацией GIF</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="grid-bg"></div>
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Волшебный кибер-сапог -->
+    <div class="boot-wrapper" id="boot">
+      <svg viewBox="0 0 220 200" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-18 60 50)">
+          <rect x="25" y="15" width="10" height="75" rx="4" fill="#2f3542" stroke="#ffd32a" stroke-width="2"/>
+          <rect x="25" y="15" width="10" height="16" rx="3" fill="#ffffff"/>
+          <path d="M30 2 L33 10 L42 10 L35 15 L37 23 L30 18 L23 23 L25 15 L18 10 L27 10 Z" fill="#ffd32a"/>
+        </g>
+
+        <path d="M38 115 L15 108 L15 142 L38 135 Z" fill="#57606f" stroke="#00d2d3" stroke-width="2"/>
+        <ellipse cx="14" cy="125" rx="5" ry="14" fill="#00d2d3" opacity="0.85"/>
+
+        <path d="M52 45 
+                 L112 45 
+                 L112 105 
+                 C112 115, 125 118, 155 118 
+                 C185 118, 198 132, 198 150 
+                 C198 164, 185 170, 165 170 
+                 L48 170 
+                 C42 170, 38 164, 38 156 
+                 L38 145 
+                 L52 145 
+                 Z" 
+              fill="url(#bootGrad)" stroke="#ffd32a" stroke-width="3.5" stroke-linejoin="round"/>
+
+        <path d="M42 170 L190 170 L185 182 L168 175 L152 182 L136 175 L120 182 L104 175 L88 182 L72 175 L42 182 Z" fill="#ff4757"/>
+
+        <circle cx="82" cy="82" r="18" fill="rgba(0,0,0,0.3)" stroke="#00d2d3" stroke-width="2"/>
+        <path d="M75 74 L82 90 L89 74 M73 82 L91 82" stroke="#ffd32a" stroke-width="2.5" stroke-linecap="round"/>
+
+        <path d="M148 128 C168 128, 182 135, 185 146" stroke="rgba(255,255,255,0.6)" stroke-width="4" stroke-linecap="round"/>
+
+        <defs>
+          <linearGradient id="bootGrad" x1="38" y1="45" x2="198" y2="170" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6c5ce7"/>
+            <stop offset="55%" stop-color="#a55eea"/>
+            <stop offset="100%" stop-color="#ff4757"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="vzhukh-banner" id="vzhukhBanner">ВЖУХ-ПЕНДЕЛЬ!</div>
+
+    <!-- Цель -->
+    <div class="target-wrapper" id="target">
+      <div class="task-box">
+        <div class="task-tag" id="taskTag">TASK-404 • БЭКЛОГ</div>
+        <div class="task-title" id="taskDisplay">Срочный отчёт «ещё вчера»</div>
+        <div class="task-recipient" id="recipientDisplay">Кому: Команде</div>
+        <div class="task-status" id="taskStatus">⏳ Статус: Ждёт волшебства</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label for="recipientInput">Кому вжухпендель?</label>
+      <input type="text" id="recipientInput" value="Команде" maxlength="32" placeholder="Имя или @ник">
+    </div>
+
+    <div class="field">
+      <label for="taskInput">Что за задача?</label>
+      <input type="text" id="taskInput" value="Срочный отчёт «ещё вчера»" maxlength="42">
+    </div>
+
+    <div class="field full">
+      <label for="presetSelect">Быстрый выбор задачи:</label>
+      <select id="presetSelect">
+        <option value="Срочный отчёт «ещё вчера»">Срочный отчёт «ещё вчера»</option>
+        <option value="Правки от заказчика в пятницу в 18:55">Правки в пятницу в 18:55</option>
+        <option value="Согласование согласования">Согласование согласования</option>
+        <option value="Релиз в прод без тестов">Релиз в прод без тестов</option>
+        <option value="Квартальный KPI на +300%">Квартальный KPI на +300%</option>
+        <option value="Вечный созвон без повестки">Вечный созвон без повестки</option>
+      </select>
+    </div>
+
+    <div class="field full">
+      <label>
+        <span>Мощность вжух-тяги</span>
+        <span id="powerLabel" style="color: var(--gold);">300% (Космический пендель)</span>
+      </label>
+      <input type="range" id="powerRange" min="1" max="5" value="3">
+    </div>
+
+    <div class="btn-row">
+      <button class="launch-btn" id="launchBtn" type="button">
+        <span>🪄👟</span> ВЖУХНУТЬ!
+      </button>
+      <button class="gif-btn" id="gifBtn" type="button">
+        <span>🎞️</span> СДЕЛАТЬ GIF
+      </button>
+    </div>
+    <div class="field full status-line" id="statusLine"></div>
+  </div>
+
+  <!-- Скрытый холст для рендера кадров GIF -->
+  <canvas id="gifCanvas" width="540" height="304" style="display:none;"></canvas>
+
+  <div class="gif-box" id="gifBox">
+    <div class="gif-header">
+      <span class="gif-title">🎞️ Готовая гифка с вжухпенделем</span>
+    </div>
+    <img id="gifResult" class="gif-preview" alt="Вжухпендель GIF">
+    <div class="gif-actions">
+      <a id="downloadGifLink" class="action-btn download-btn" download="vzhukhpendel.gif">⬇ Скачать GIF</a>
+      <button id="shareGifBtn" class="action-btn share-btn" type="button">📤 Поделиться GIF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  const boot = document.getElementById('boot');
+  const target = document.getElementById('target');
+  const banner = document.getElementById('vzhukhBanner');
+  const stage = document.getElementById('stage');
+  const appContainer = document.getElementById('appContainer');
+  const launchBtn = document.getElementById('launchBtn');
+  const gifBtn = document.getElementById('gifBtn');
+  const recipientInput = document.getElementById('recipientInput');
+  const taskInput = document.getElementById('taskInput');
+  const presetSelect = document.getElementById('presetSelect');
+  const taskDisplay = document.getElementById('taskDisplay');
+  const recipientDisplay = document.getElementById('recipientDisplay');
+  const taskStatus = document.getElementById('taskStatus');
+  const taskTag = document.getElementById('taskTag');
+  const powerRange = document.getElementById('powerRange');
+  const powerLabel = document.getElementById('powerLabel');
+  const statusLine = document.getElementById('statusLine');
+  const gifCanvas = document.getElementById('gifCanvas');
+  const gifBox = document.getElementById('gifBox');
+  const gifResult = document.getElementById('gifResult');
+  const downloadGifLink = document.getElementById('downloadGifLink');
+  const shareGifBtn = document.getElementById('shareGifBtn');
+
+  let isAnimating = false;
+  let lastGifBlob = null;
+
+  const powerLevels = {
+    1: { name: '100% (Лёгкий магический шлепок)', short: '100% ШЛЕПОК', speed: 'Дедлайн сдвинут на обед' },
+    2: { name: '200% (Уверенный спринт-пинок)', short: '200% СПРИНТ', speed: 'Сделано до конца дня' },
+    3: { name: '300% (Космический пендель)', short: '300% КОСМОС', speed: 'Готово ещё позавчера' },
+    4: { name: '500% (Гиперпространственный ВЖУХ)', short: '500% ГИПЕР-ВЖУХ', speed: 'Задача сама себя закрыла' },
+    5: { name: '9000% (Сон руководителя наяву)', short: '9000% СОН ШЕФА', speed: 'Время свернулось в KPI' }
+  };
+
+  taskInput.addEventListener('input', () => {
+    taskDisplay.textContent = taskInput.value || 'Безымянная задача';
+  });
+
+  recipientInput.addEventListener('input', () => {
+    const val = recipientInput.value.trim();
+    recipientDisplay.textContent = val ? 'Кому: ' + val : 'Кому: Всем';
+  });
+
+  presetSelect.addEventListener('change', () => {
+    taskInput.value = presetSelect.value;
+    taskDisplay.textContent = presetSelect.value;
+  });
+
+  powerRange.addEventListener('input', () => {
+    powerLabel.textContent = powerLevels[powerRange.value].name;
+  });
+
+  // Web Audio синтезатор звука
+  function playVzhukhSound(power) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const chargeOsc = ctx.createOscillator();
+      const chargeGain = ctx.createGain();
+      chargeOsc.type = 'sawtooth';
+      chargeOsc.frequency.setValueAtTime(110, now);
+      chargeOsc.frequency.exponentialRampToValueAtTime(420 + power * 60, now + 0.55);
+      chargeGain.gain.setValueAtTime(0.08, now);
+      chargeGain.gain.exponentialRampToValueAtTime(0.01, now + 0.58);
+      chargeOsc.connect(chargeGain);
+      chargeGain.connect(ctx.destination);
+      chargeOsc.start(now);
+      chargeOsc.stop(now + 0.58);
+
+      const kickOsc = ctx.createOscillator();
+      const kickGain = ctx.createGain();
+      kickOsc.type = 'sine';
+      kickOsc.frequency.setValueAtTime(180, now + 0.6);
+      kickOsc.frequency.exponentialRampToValueAtTime(35, now + 0.95);
+      kickGain.gain.setValueAtTime(0.45, now + 0.6);
+      kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
+      kickOsc.connect(kickGain);
+      kickGain.connect(ctx.destination);
+      kickOsc.start(now + 0.6);
+      kickOsc.stop(now + 0.98);
+
+      const bufferSize = ctx.sampleRate * 0.9;
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 3.5;
+      filter.frequency.setValueAtTime(300, now + 0.6);
+      filter.frequency.exponentialRampToValueAtTime(2800, now + 1.1);
+      filter.frequency.exponentialRampToValueAtTime(600, now + 1.45);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.35, now + 0.6);
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 1.45);
+      whiteNoise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      whiteNoise.start(now + 0.6);
+
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + 0.75 + idx * 0.07);
+        g.gain.setValueAtTime(0.12, now + 0.75 + idx * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.2 + idx * 0.07);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + 0.75 + idx * 0.07);
+        osc.stop(now + 1.25 + idx * 0.07);
+      });
+    } catch (e) {}
+  }
+
+  // Система частиц на интерактивной сцене
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width = stage.clientWidth;
+    canvas.height = stage.clientHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function spawnExplosion(x, y, power) {
+    const colors = ['#ffd32a', '#ff4757', '#00d2d3', '#a55eea', '#ffffff'];
+    const total = 35 + power * 18;
+    for (let i = 0; i < total; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * (6 + power * 2.5);
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.5,
+        size: 3 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1,
+        star: Math.random() > 0.45
+      });
+    }
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12;
+      p.alpha -= 0.018;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      if (p.star) ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      else ctx.rect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // Интерактивный запуск на сцене
+  launchBtn.addEventListener('click', () => {
+    if (isAnimating) return;
+    isAnimating = true;
+    launchBtn.disabled = true;
+
+    const power = parseInt(powerRange.value, 10);
+    playVzhukhSound(power);
+
+    if (tg && tg.HapticFeedback) {
+      tg.HapticFeedback.impactOccurred('medium');
+    }
+
+    boot.classList.remove('charging', 'kicking');
+    target.classList.remove('launched');
+    banner.classList.remove('show');
+    appContainer.classList.remove('shake');
+
+    void boot.offsetWidth;
+    boot.classList.add('charging');
+    taskStatus.textContent = '⚠️ Зарядка магической тяги...';
+    taskStatus.style.color = '#ffd32a';
+
+    setTimeout(() => {
+      boot.classList.remove('charging');
+      boot.classList.add('kicking');
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+
+      const rect = target.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const hitX = rect.left - stageRect.left + 25;
+      const hitY = rect.top - stageRect.top + rect.height / 2;
+
+      spawnExplosion(hitX, hitY, power);
+      appContainer.classList.add('shake');
+      banner.textContent = power >= 4 ? 'МЕГА-ВЖУХ!' : 'ВЖУХ-ПЕНДЕЛЬ!';
+      banner.classList.add('show');
+
+      target.classList.add('launched');
+    }, 600);
+
+    setTimeout(() => {
+      boot.classList.remove('kicking');
+      target.classList.remove('launched');
+      appContainer.classList.remove('shake');
+      banner.classList.remove('show');
+
+      const nextNum = Math.floor(100 + Math.random() * 899);
+      taskTag.textContent = `TASK-${nextNum} • УСКОРЕНО`;
+      taskStatus.textContent = '✅ Предыдущая улетела в продакшн!';
+      taskStatus.style.color = '#2ed573';
+
+      isAnimating = false;
+      launchBtn.disabled = false;
+    }, 1900);
+  });
+
+  // ==========================================
+  // ОТРИСОВКА ДЕТАЛЬНОГО КИБЕР-САПОГА НА CANVAS ДЛЯ GIF
+  // ==========================================
+  function drawDetailedBootOnCanvas(gctx, cx, cy, angleRad, scale) {
+    gctx.save();
+    gctx.translate(cx, cy);
+    gctx.rotate(angleRad);
+    gctx.scale(scale, scale);
+    // Сдвигаем так, чтобы центр сапога совпадал с (0,0)
+    gctx.translate(-110, -100);
+
+    // Волшебная палочка
+    gctx.save();
+    gctx.translate(60, 50);
+    gctx.rotate(-18 * Math.PI / 180);
+    gctx.translate(-60, -50);
+    gctx.fillStyle = '#2f3542';
+    gctx.strokeStyle = '#ffd32a';
+    gctx.lineWidth = 2;
+    gctx.fillRect(25, 15, 10, 75);
+    gctx.strokeRect(25, 15, 10, 75);
+    gctx.fillStyle = '#ffffff';
+    gctx.fillRect(25, 15, 10, 16);
+
+    // Звёздочка на конце палочки
+    gctx.fillStyle = '#ffd32a';
+    gctx.beginPath();
+    gctx.moveTo(30, 2);
+    gctx.lineTo(33, 10);
+    gctx.lineTo(42, 10);
+    gctx.lineTo(35, 15);
+    gctx.lineTo(37, 23);
+    gctx.lineTo(30, 18);
+    gctx.lineTo(23, 23);
+    gctx.lineTo(25, 15);
+    gctx.lineTo(18, 10);
+    gctx.lineTo(27, 10);
+    gctx.closePath();
+    gctx.fill();
+    gctx.restore();
+
+    // Реактивное сопло сзади
+    gctx.fillStyle = '#57606f';
+    gctx.strokeStyle = '#00d2d3';
+    gctx.lineWidth = 2;
+    gctx.beginPath();
+    gctx.moveTo(38, 115);
+    gctx.lineTo(15, 108);
+    gctx.lineTo(15, 142);
+    gctx.lineTo(38, 135);
+    gctx.closePath();
+    gctx.fill();
+    gctx.stroke();
+
+    gctx.fillStyle = '#00d2d3';
+    gctx.beginPath();
+    gctx.ellipse(14, 125, 5, 14, 0, 0, Math.PI * 2);
+    gctx.fill();
+
+    // Основной корпус сапога с градиентом
+    const grad = gctx.createLinearGradient(38, 45, 198, 170);
+    grad.addColorStop(0, '#6c5ce7');
+    grad.addColorStop(0.55, '#a55eea');
+    grad.addColorStop(1, '#ff4757');
+
+    gctx.fillStyle = grad;
+    gctx.strokeStyle = '#ffd32a';
+    gctx.lineWidth = 3.5;
+    gctx.lineJoin = 'round';
+    gctx.beginPath();
+    gctx.moveTo(52, 45);
+    gctx.lineTo(112, 45);
+    gctx.lineTo(112, 105);
+    gctx.bezierCurveTo(112, 115, 125, 118, 155, 118);
+    gctx.bezierCurveTo(185, 118, 198, 132, 198, 150);
+    gctx.bezierCurveTo(198, 164, 185, 170, 165, 170);
+    gctx.lineTo(48, 170);
+    gctx.bezierCurveTo(42, 170, 38, 164, 38, 156);
+    gctx.lineTo(38, 145);
+    gctx.lineTo(52, 145);
+    gctx.closePath();
+    gctx.fill();
+    gctx.stroke();
+
+    // Зубчатая подошва
+    gctx.fillStyle = '#ff4757';
+    gctx.beginPath();
+    gctx.moveTo(42, 170);
+    gctx.lineTo(190, 170);
+    gctx.lineTo(185, 182);
+    gctx.lineTo(168, 175);
+    gctx.lineTo(152, 182);
+    gctx.lineTo(136, 175);
+    gctx.lineTo(120, 182);
+    gctx.lineTo(104, 175);
+    gctx.lineTo(88, 182);
+    gctx.lineTo(72, 175);
+    gctx.lineTo(42, 182);
+    gctx.closePath();
+    gctx.fill();
+
+    // Магическая руна
+    gctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    gctx.strokeStyle = '#00d2d3';
+    gctx.lineWidth = 2;
+    gctx.beginPath();
+    gctx.arc(82, 82, 18, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.stroke();
+
+    gctx.strokeStyle = '#ffd32a';
+    gctx.lineWidth = 2.5;
+    gctx.lineCap = 'round';
+    gctx.beginPath();
+    gctx.moveTo(75, 74);
+    gctx.lineTo(82, 90);
+    gctx.lineTo(89, 74);
+    gctx.moveTo(73, 82);
+    gctx.lineTo(91, 82);
+    gctx.stroke();
+
+    // Блик на носке
+    gctx.strokeStyle = '#ffffff';
+    gctx.lineWidth = 3.5;
+    gctx.beginPath();
+    gctx.moveTo(148, 128);
+    gctx.bezierCurveTo(168, 128, 182, 135, 185, 146);
+    gctx.stroke();
+
+    gctx.restore();
+  }
+
+  function drawGifFrame(gctx, w, h, t, who, task, powerObj) {
+    // Фон
+    gctx.fillStyle = '#0b0e17';
+    gctx.fillRect(0, 0, w, h);
+
+    // Сетка
+    gctx.strokeStyle = '#182038';
+    gctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 28) {
+      gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, h); gctx.stroke();
+    }
+    for (let y = 0; y < h; y += 28) {
+      gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(w, y); gctx.stroke();
+    }
+
+    // Внешняя рамка
+    gctx.strokeStyle = '#ffd32a';
+    gctx.lineWidth = 3;
+    gctx.strokeRect(8, 8, w - 16, h - 16);
+
+    // Верхняя шапка с получателем и мощностью
+    gctx.fillStyle = '#ffd32a';
+    gctx.font = '900 16px Montserrat, sans-serif';
+    gctx.fillText('ВЖУХПЕНДЕЛЬ • ' + powerObj.short, 20, 32);
+
+    gctx.fillStyle = '#00d2d3';
+    gctx.font = 'bold 14px Montserrat, sans-serif';
+    gctx.fillText('Кому: ' + (who || 'Команде'), 20, 54);
+
+    // Траектория сапога
+    let bootX = 105;
+    let bootY = 175;
+    let bootAngle = 0;
+    let bootScale = 0.72;
+
+    if (t < 0.4) {
+      // Замах
+      const k = t / 0.4;
+      bootX = 105 - k * 25;
+      bootAngle = -k * 0.75;
+      bootScale = 0.72 + k * 0.08;
+    } else if (t < 0.62) {
+      // Резкий удар вперёд
+      const k = (t - 0.4) / 0.22;
+      bootX = 80 + k * 90;
+      bootAngle = -0.75 + k * 1.25;
+      bootScale = 0.8 + k * 0.06;
+    } else {
+      // Возврат
+      const k = (t - 0.62) / 0.38;
+      bootX = 170 - k * 65;
+      bootAngle = 0.5 * (1 - k);
+      bootScale = 0.72;
+    }
+
+    drawDetailedBootOnCanvas(gctx, bootX, bootY, bootAngle, bootScale);
+
+    // Карточка задачи справа
+    let taskX = 375;
+    let taskY = 175;
+    let taskAngle = 0;
+    let taskScale = 1;
+
+    if (t >= 0.52) {
+      const k = (t - 0.52) / 0.48;
+      taskX = 375 + k * 260;
+      taskY = 175 - k * 135;
+      taskAngle = k * 5.2;
+      taskScale = Math.max(0.25, 1 - k * 0.65);
+    }
+
+    gctx.save();
+    gctx.translate(taskX, taskY);
+    gctx.rotate(taskAngle);
+    gctx.scale(taskScale, taskScale);
+
+    gctx.fillStyle = '#1e272e';
+    gctx.strokeStyle = '#00d2d3';
+    gctx.lineWidth = 2.5;
+    gctx.fillRect(-105, -45, 210, 90);
+    gctx.strokeRect(-105, -45, 210, 90);
+
+    gctx.fillStyle = '#00d2d3';
+    gctx.font = 'bold 10px monospace';
+    gctx.textAlign = 'center';
+    gctx.fillText('ЗАДАЧА К УСКОРЕНИЮ', 0, -24);
+
+    // Перенос текста задачи на 2 строки
+    gctx.fillStyle = '#ffffff';
+    gctx.font = '800 13px Montserrat, sans-serif';
+    const cleanTask = task || 'Срочная задача';
+    if (cleanTask.length <= 22) {
+      gctx.fillText(cleanTask, 0, 2);
+    } else {
+      const mid = cleanTask.lastIndexOf(' ', 22);
+      const splitIdx = mid > 8 ? mid : 22;
+      gctx.fillText(cleanTask.slice(0, splitIdx), 0, -4);
+      gctx.fillText(cleanTask.slice(splitIdx).trim().slice(0, 24), 0, 14);
+    }
+
+    gctx.fillStyle = '#ff6b81';
+    gctx.font = 'bold 10px Montserrat, sans-serif';
+    gctx.fillText(t >= 0.52 ? '🚀 УЛЕТЕЛА В ПРОД!' : '⏳ ЖДЁТ ПЕНДЕЛЯ', 0, 34);
+    gctx.restore();
+    gctx.textAlign = 'start';
+
+    // Вспышка и звёзды в момент пинка
+    if (t >= 0.48 && t <= 0.92) {
+      const k = (t - 0.48) / 0.44;
+      const starColors = ['#ffd32a', '#ff4757', '#00d2d3', '#a55eea', '#ffffff'];
+      for (let i = 0; i < 16; i++) {
+        const ang = (Math.PI * 2 * i) / 16 + k;
+        const dist = 20 + k * 110;
+        const sx = 250 + Math.cos(ang) * dist;
+        const sy = 165 + Math.sin(ang) * dist;
+        gctx.fillStyle = starColors[i % starColors.length];
+        gctx.beginPath();
+        gctx.arc(sx, sy, 4 * (1 - k * 0.5), 0, Math.PI * 2);
+        gctx.fill();
+      }
+
+      gctx.save();
+      gctx.translate(270, 125);
+      gctx.rotate(-0.14);
+      gctx.fillStyle = '#ff4757';
+      gctx.font = '900 34px Montserrat, sans-serif';
+      gctx.fillText('ВЖУХ!', 3, 3);
+      gctx.fillStyle = '#ffd32a';
+      gctx.fillText('ВЖУХ!', 0, 0);
+      gctx.restore();
+    }
+
+    // Нижняя строка статуса
+    gctx.fillStyle = '#2ed573';
+    gctx.font = 'bold 12px Montserrat, sans-serif';
+    gctx.fillText('Вердикт: ' + powerObj.speed, 20, h - 18);
+  }
+
+  // Кодировщик GIF89a с LZW-сбросами
+  function encodeGIF(frames, width, height, delayCs = 6) {
+    const bytes = [];
+    const pushStr = (s) => { for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i)); };
+    const push16 = (n) => { bytes.push(n & 0xff, (n >> 8) & 0xff); };
+
+    const palette = [
+      [11, 14, 23],     // 0: фон
+      [24, 32, 56],     // 1: сетка
+      [255, 211, 42],   // 2: золото / вжух
+      [255, 71, 87],    // 3: красный / подошва
+      [0, 210, 211],    // 4: бирюзовый / руна
+      [165, 94, 234],   // 5: фиолетовый сапог
+      [108, 92, 231],   // 6: индиго верх сапога
+      [255, 255, 255],  // 7: белый
+      [46, 213, 115],   // 8: зелёный
+      [30, 39, 46],     // 9: карточка задачи
+      [47, 53, 66],     // 10: палочка
+      [87, 96, 111],    // 11: сопло
+      [255, 107, 129],  // 12: розовый статус
+      [131, 149, 167],  // 13: серый
+      [0, 0, 0],        // 14: чёрный
+      [241, 242, 246]   // 15: светлый текст
+    ];
+
+    function nearestColorIdx(r, g, b) {
+      let best = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < palette.length; i++) {
+        const dr = r - palette[i][0];
+        const dg = g - palette[i][1];
+        const db = b - palette[i][2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      return best;
+    }
+
+    pushStr('GIF89a');
+    push16(width);
+    push16(height);
+    bytes.push(0x93); // GCT 16 colors
+    bytes.push(0x00, 0x00);
+
+    for (const [r, g, b] of palette) {
+      bytes.push(r, g, b);
+    }
+
+    // Бесконечный повтор GIF
+    bytes.push(0x21, 0xff, 0x0b);
+    pushStr('NETSCAPE2.0');
+    bytes.push(0x03, 0x01);
+    push16(0);
+    bytes.push(0x00);
+
+    const minCodeSize = 4;
+    const clearCode = 16;
+    const endCode = 17;
+
+    for (const imgData of frames) {
+      bytes.push(0x21, 0xf9, 0x04, 0x00);
+      push16(delayCs);
+      bytes.push(0x00, 0x00);
+
+      bytes.push(0x2c);
+      push16(0); push16(0);
+      push16(width); push16(height);
+      bytes.push(0x00);
+      bytes.push(minCodeSize);
+
+      let bitBuf = 0;
+      let bitCount = 0;
+      const subBlock = [];
+
+      function flushSubBlock() {
+        if (subBlock.length > 0) {
+          bytes.push(subBlock.length, ...subBlock);
+          subBlock.length = 0;
+        }
+      }
+
+      function writeBits(code, widthBits) {
+        bitBuf |= (code << bitCount);
+        bitCount += widthBits;
+        while (bitCount >= 8) {
+          subBlock.push(bitBuf & 0xff);
+          bitBuf >>= 8;
+          bitCount -= 8;
+          if (subBlock.length === 255) flushSubBlock();
+        }
+      }
+
+      writeBits(clearCode, 5);
+      const data = imgData.data;
+      let countInBlock = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const idx = nearestColorIdx(data[i], data[i + 1], data[i + 2]);
+        writeBits(idx, 5);
+        countInBlock++;
+        if (countInBlock >= 2000) {
+          writeBits(clearCode, 5);
+          countInBlock = 0;
+        }
+      }
+      writeBits(endCode, 5);
+      if (bitCount > 0) subBlock.push(bitBuf & 0xff);
+      flushSubBlock();
+      bytes.push(0x00);
+    }
+
+    bytes.push(0x3b);
+    return new Blob([new Uint8Array(bytes)], { type: 'image/gif' });
+  }
+
+  gifBtn.addEventListener('click', () => {
+    gifBtn.disabled = true;
+    launchBtn.disabled = true;
+    statusLine.textContent = '⏳ Собираю GIF с магическим кибер-сапогом...';
+
+    const who = recipientInput.value.trim() || 'Команде';
+    const task = taskInput.value.trim() || 'Срочная задача';
+    const powerObj = powerLevels[powerRange.value];
+    const gctx = gifCanvas.getContext('2d');
+    const totalFrames = 16;
+    const frames = [];
+
+    setTimeout(() => {
+      for (let i = 0; i < totalFrames; i++) {
+        drawGifFrame(gctx, gifCanvas.width, gifCanvas.height, i / (totalFrames - 1), who, task, powerObj);
+        frames.push(gctx.getImageData(0, 0, gifCanvas.width, gifCanvas.height));
+      }
+
+      lastGifBlob = encodeGIF(frames, gifCanvas.width, gifCanvas.height, 6);
+      const gifUrl = URL.createObjectURL(lastGifBlob);
+      gifResult.src = gifUrl;
+      downloadGifLink.href = gifUrl;
+      gifBox.classList.add('visible');
+
+      statusLine.textContent = '✅ GIF готов! Можно скачать или сразу отправить в чат.';
+      gifBtn.disabled = false;
+      launchBtn.disabled = false;
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+    }, 40);
+  });
+
+  shareGifBtn.addEventListener('click', async () => {
+    if (!lastGifBlob) return;
+    const file = new File([lastGifBlob], 'vzhukhpendel.gif', { type: 'image/gif' });
+    const who = recipientInput.value.trim();
+    const task = taskInput.value.trim() || 'Срочная задача';
+    const text = `${who ? who + ', держи ' : 'Держи '}Вжухпендель по задаче «${task}»! 🪄👟`;
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'Вжухпендель GIF',
+          text
+        });
+        return;
+      } catch (e) {}
+    }
+
+    downloadGifLink.click();
+    if (tg && tg.showAlert) {
+      tg.showAlert('GIF сохранён! Теперь прикрепите его из галереи или загрузок в нужный чат Telegram.');
+    }
+  });
+</script>
+</body>
+</html>
