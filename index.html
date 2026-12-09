@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Вжухпендель v3.0 — Магический кибер-сапог + GIF</title>
+<title>Вжухпендель v3.1 — Магический кибер-сапог + GIF</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
@@ -469,6 +469,26 @@
     text-align: center;
     min-height: 16px;
   }
+
+  /* Responsive grid: prevent intrinsic content from widening tracks. */
+  .container, .controls, .field, .btn-row, .gif-box, .gif-actions { min-width: 0; max-width: 100%; }
+  .controls, .btn-row, .gif-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field input[type="text"], .field select, .field input[type="range"] { width: 100%; min-width: 0; max-width: 100%; }
+  .field label { flex-wrap: wrap; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+  #powerLabel { max-width: 100%; white-space: normal; }
+  .launch-btn, .gif-btn, .action-btn { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .stage { min-width: 0; }
+  .boot-wrapper, .target-wrapper { min-width: 0; }
+  @media (max-width: 600px) {
+    .controls, .btn-row, .gif-actions { grid-template-columns: minmax(0, 1fr); }
+    .controls { padding: 14px; }
+    .field input[type="text"], .field select { font-size: 16px; }
+    #powerLabel { flex-basis: 100%; }
+    .launch-btn, .gif-btn, .action-btn { width: 100%; }
+    .boot-wrapper { flex: 0 1 40%; }
+    .target-wrapper { flex: 0 1 55%; }
+    .task-box { padding: 12px 8px; }
+  }
 </style>
 </head>
 <body>
@@ -476,7 +496,7 @@
 <div class="container" id="appContainer">
   <header>
     <div class="badge">✨ Спецзаказ из сна руководителя • Video Edition</div>
-    <h1>Вжухпендель v3.0</h1>
+    <h1>Вжухпендель v3.1</h1>
     <p class="subtitle">Магический кибер-сапог с анимацией, GIF и видео MP4</p>
   </header>
 
